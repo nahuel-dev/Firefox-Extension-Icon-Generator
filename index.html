@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firefox Extension Icon Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: #000000;
+            color: #ededed;
+            min-height: 100vh;
+            padding: 0;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .import-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        .import-header {
+            background: transparent;
+            color: #ededed;
+            padding: 48px 24px 24px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+            margin-bottom: 48px;
+        }
+
+        .import-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .import-content {
+            padding: 0 24px 48px 24px;
+        }
+
+        .drop-zone {
+            border: 2px dashed #333333;
+            border-radius: 12px;
+            padding: 80px 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #0a0a0a;
+        }
+
+        .drop-zone:hover {
+            border-color: #555555;
+            background: #0f0f0f;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #60a5fa;
+            background: rgba(96, 165, 250, 0.05);
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            color: #666666;
+            margin: 0 auto 24px;
+        }
+
+        .drop-zone h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ededed;
+            margin-bottom: 8px;
+        }
+
+        .drop-zone p {
+            font-size: 14px;
+            color: #888888;
+            margin-bottom: 24px;
+        }
+
+        .select-btn {
+            background: #fafafa;
+            color: #000000;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .select-btn:hover {
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .success-message {
+            background: #0f0f0f;
+            border-radius: 12px;
+            padding: 48px;
+            text-align: center;
+            margin-top: 24px;
+            border: 1px solid #fafafa;
+        }
+
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 24px;
+            color: #fafafa;
+        }
+
+        .success-message h3 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #fafafa;
+            margin-bottom: 12px;
+        }
+
+        .success-message p {
+            font-size: 14px;
+            color: #888888;
+            margin-bottom: 24px;
+        }
+
+        .preview-grid {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 32px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        .preview-item {
+            background: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            flex-shrink: 0;
+            min-width: 150px;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: auto;
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+
+        .preview-item h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #ededed;
+            margin-bottom: 4px;
+        }
+
+        .preview-item p {
+            font-size: 12px;
+            color: #888888;
+        }
+
+        .download-btn {
+            background: #fafafa;
+            color: #000000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-top: 8px;
+        }
+
+        .download-btn:hover {
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .download-all-btn {
+            background: #fafafa;
+            color: #000000;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-top: 24px;
+        }
+
+        .download-all-btn:hover {
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .error-message {
+            background: #0f0f0f;
+            border-radius: 12px;
+            padding: 48px;
+            text-align: center;
+            margin-top: 24px;
+            border: 1px solid #ef4444;
+        }
+
+        .error-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 24px;
+            color: #ef4444;
+        }
+
+        .error-message h3 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ef4444;
+            margin-bottom: 12px;
+        }
+
+        .error-message p {
+            font-size: 14px;
+            color: #888888;
+        }
+    </style>
+</head>
+<body>
+    <div class="import-container">
+        <header class="import-header">
+            <h1>Firefox Extension Icon Generator</h1>
+        </header>
+
+        <div class="import-content">
+            <div class="drop-zone" id="dropZone">
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <h2>Drag and drop your image here</h2>
+                <p>or click to select a file</p>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                <button id="selectFileBtn" class="select-btn">Select Image</button>
+            </div>
+
+            <div id="successMessage" class="success-message" style="display: none;">
+                <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <h3>Icons Generated Successfully!</h3>
+                <p>Your icons are ready for download in the following sizes:</p>
+                
+                <div class="preview-grid" id="previewGrid"></div>
+                
+                <button id="downloadAllBtn" class="download-all-btn">Download All Icons (ZIP)</button>
+            </div>
+
+            <div id="errorMessage" class="error-message" style="display: none;">
+                <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
+                <h3>Error</h3>
+                <p id="errorText">Please select a valid image file.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const selectFileBtn = document.getElementById('selectFileBtn');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+        const previewGrid = document.getElementById('previewGrid');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+
+        const sizes = [16, 19, 32, 48, 128];
+        let generatedIcons = [];
+
+        // Click to select file
+        selectFileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.click();
+        });
+
+        dropZone.addEventListener('click', (e) => {
+            if (e.target === selectFileBtn || e.target.closest('#selectFileBtn')) {
+                return;
+            }
+            fileInput.click();
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // Drag and drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            
+            if (e.dataTransfer.files[0]) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // Handle file
+        async function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showError('Please select a valid image file (PNG, JPG, SVG, etc.)');
+                return;
+            }
+
+            try {
+                dropZone.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                await generateIcons(file);
+                
+                successMessage.style.display = 'block';
+            } catch (error) {
+                console.error('Error generating icons:', error);
+                showError('Failed to generate icons. Please try again.');
+            }
+        }
+
+        // Generate icons
+        async function generateIcons(file) {
+            generatedIcons = [];
+            previewGrid.innerHTML = '';
+
+            const img = new Image();
+            const reader = new FileReader();
+
+            return new Promise((resolve, reject) => {
+                reader.onload = (e) => {
+                    img.onload = async () => {
+                        try {
+                            for (const size of sizes) {
+                                const canvas = document.createElement('canvas');
+                                canvas.width = size;
+                                canvas.height = size;
+                                const ctx = canvas.getContext('2d');
+
+                                // Draw image with high quality
+                                ctx.imageSmoothingEnabled = true;
+                                ctx.imageSmoothingQuality = 'high';
+                                ctx.drawImage(img, 0, 0, size, size);
+
+                                // Convert to blob
+                                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                                const url = URL.createObjectURL(blob);
+
+                                generatedIcons.push({
+                                    size: size,
+                                    blob: blob,
+                                    url: url,
+                                    filename: `icon-${size}x${size}.png`
+                                });
+
+                                // Create preview
+                                const previewItem = document.createElement('div');
+                                previewItem.className = 'preview-item';
+                                previewItem.innerHTML = `
+                                    <img src="${url}" alt="${size}x${size}">
+                                    <h4>${size}x${size}</h4>
+                                    <p>${(blob.size / 1024).toFixed(2)} KB</p>
+                                    <button class="download-btn" onclick="downloadIcon(${generatedIcons.length - 1})">Download</button>
+                                `;
+                                previewGrid.appendChild(previewItem);
+                            }
+                            resolve();
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Download single icon
+        window.downloadIcon = function(index) {
+            const icon = generatedIcons[index];
+            const a = document.createElement('a');
+            a.href = icon.url;
+            a.download = icon.filename;
+            a.click();
+        };
+
+        // Download all icons as ZIP
+        downloadAllBtn.addEventListener('click', async () => {
+            const zip = new JSZip();
+            
+            for (const icon of generatedIcons) {
+                zip.file(icon.filename, icon.blob);
+            }
+
+            const content = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(content);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'firefox-extension-icons.zip';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // Show error
+        function showError(message) {
+            errorText.textContent = message;
+            dropZone.style.display = 'none';
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'block';
+
+            setTimeout(() => {
+                resetForm();
+            }, 3000);
+        }
+
+        // Reset form
+        function resetForm() {
+            fileInput.value = '';
+            dropZone.style.display = 'block';
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+            generatedIcons = [];
+            previewGrid.innerHTML = '';
+        }
+    </script>
+</body>
+</html>
